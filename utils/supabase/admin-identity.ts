@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { cache } from 'react'
 import type { NextRequest, NextResponse } from 'next/server'
 import type { User } from '@supabase/supabase-js'
+import { ADMIN_SESSION_COOKIE_NAME, verifyAdminSessionToken } from '@/lib/admin/session'
 
 // Client Supabase dédié à l'identité admin partagée entre produits DembaSolution
 // (SIGGIE, D-QUINCA, ...) — projet Supabase de SIGGIE (source d'identité admin
@@ -55,6 +56,22 @@ export async function createAdminIdentityClient() {
 // exception non gérée.
 export const getSharedAdminUser = cache(async (): Promise<User | null> => {
   try {
+    const cookieStore = await cookies()
+    const verified = await verifyAdminSessionToken(cookieStore.get(ADMIN_SESSION_COOKIE_NAME)?.value)
+    if (verified) {
+      return {
+        id: `superadmin:${verified.email}`,
+        email: verified.email,
+        aud: 'authenticated',
+        app_metadata: {},
+        user_metadata: {},
+        created_at: new Date(verified.iat * 1000).toISOString(),
+      } as User
+    }
+  } catch {
+    // Repli vers Supabase SSO
+  }
+  try {
     const supabase = await createAdminIdentityClient()
     const { data: { user } } = await supabase.auth.getUser()
     return user
@@ -63,30 +80,53 @@ export const getSharedAdminUser = cache(async (): Promise<User | null> => {
   }
 })
 
-// Pour le middleware — mêmes options de cookie, branchées sur request/response.
+// Pour le middleware — vérifie d'abord le cookie signé persistant (0 appel réseau).
 export function createAdminIdentityMiddlewareClient(
   request: NextRequest,
   response: NextResponse
 ) {
-  if (!process.env.ADMIN_IDENTITY_SUPABASE_URL || !process.env.ADMIN_IDENTITY_SUPABASE_ANON_KEY) {
-    return { auth: { getUser: async () => ({ data: { user: null }, error: null }) } } as any;
-  }
-  return createServerClient(
-    process.env.ADMIN_IDENTITY_SUPABASE_URL!,
-    process.env.ADMIN_IDENTITY_SUPABASE_ANON_KEY!,
-    {
-      cookieOptions: ADMIN_COOKIE_OPTIONS,
-      cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          )
-        },
+  const signedToken = request.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value
+  return {
+    auth: {
+      async getUser() {
+        const verified = await verifyAdminSessionToken(signedToken)
+        if (verified) {
+          return {
+            data: {
+              user: {
+                id: `superadmin:${verified.email}`,
+                email: verified.email,
+                aud: 'authenticated',
+                app_metadata: {},
+                user_metadata: {},
+                created_at: new Date(verified.iat * 1000).toISOString(),
+              } as User,
+            },
+            error: null,
+          }
+        }
+        if (!process.env.ADMIN_IDENTITY_SUPABASE_URL || !process.env.ADMIN_IDENTITY_SUPABASE_ANON_KEY) {
+          return { data: { user: null }, error: null }
+        }
+        return createServerClient(
+          process.env.ADMIN_IDENTITY_SUPABASE_URL!,
+          process.env.ADMIN_IDENTITY_SUPABASE_ANON_KEY!,
+          {
+            cookieOptions: ADMIN_COOKIE_OPTIONS,
+            cookies: {
+              getAll() {
+                return request.cookies.getAll()
+              },
+              setAll(cookiesToSet) {
+                cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+                cookiesToSet.forEach(({ name, value, options }) =>
+                  response.cookies.set(name, value, options)
+                )
+              },
+            },
+          }
+        ).auth.getUser()
       },
-    }
-  )
+    },
+  } as any
 }
