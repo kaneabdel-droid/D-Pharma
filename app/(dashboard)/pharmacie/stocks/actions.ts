@@ -569,14 +569,14 @@ export async function searchMedicamentByCodeOrName(recherche: string) {
             if (!forme && apiData.forme) forme = apiData.forme
             if (!dosage && apiData.dosage) dosage = apiData.dosage
           }
-        } catch {}
+        } catch { }
       }
 
       // Mémoriser la DCI / formule dans la fiche médicament pour les prochains scans
       if (principeActif && !medByCode.principe_actif) {
         try {
           await supabase.from('medicaments').update({ principe_actif: principeActif, forme, dosage }).eq('id', medByCode.id)
-        } catch {}
+        } catch { }
       }
 
       return {
@@ -635,13 +635,13 @@ export async function searchMedicamentByCodeOrName(recherche: string) {
             if (!forme && apiData.forme) forme = apiData.forme
             if (!dosage && apiData.dosage) dosage = apiData.dosage
           }
-        } catch {}
+        } catch { }
       }
 
       if (principeActif && !medByName.principe_actif) {
         try {
           await supabase.from('medicaments').update({ principe_actif: principeActif, forme, dosage }).eq('id', medByName.id)
-        } catch {}
+        } catch { }
       }
 
       return {
@@ -736,7 +736,7 @@ export async function searchMedicamentByCodeOrName(recherche: string) {
           date_peremption: undefined,
         }
       }
-    } catch {}
+    } catch { }
 
     const ref = chercherDansDictionnaire(q)
     if (ref) {

@@ -49,7 +49,7 @@ export default async function StocksPage() {
     .order('date_peremption', { ascending: true })
 
   const totalValue = (stocks || []).reduce((sum, item) => sum + (item.quantite * item.prix_vente), 0)
-  
+
   // Date limite pour alerte péremption (ex: 90 jours)
   const limitDate = new Date()
   limitDate.setDate(limitDate.getDate() + 90)
@@ -79,7 +79,7 @@ export default async function StocksPage() {
             <dd className="mt-1 text-2xl font-semibold tracking-tight text-foreground">{totalValue.toLocaleString(locale === 'ar' ? 'ar-EG' : locale === 'en' ? 'en-US' : 'fr-FR')} FCFA</dd>
           </div>
         </div>
-        
+
         <div className="overflow-hidden rounded-lg bg-surface px-4 py-5 shadow sm:p-6 border border-warning/50 flex items-center gap-3">
           <div className="rounded-md bg-warning/20 p-2.5 shrink-0">
             <AlertTriangle className="h-5 w-5 text-warning" />
@@ -115,7 +115,7 @@ export default async function StocksPage() {
                       const isMateriel = item.medicaments.type_produit === 'materiel' || item.medicaments.type_produit === 'fourniture'
                       const isExpiring = !isService && new Date(item.date_peremption) <= limitDate
                       const isExpired = !isService && new Date(item.date_peremption) < new Date()
-                      
+
                       return (
                         <tr key={item.id} className="hover:bg-background/50 transition-colors">
                           <td className="whitespace-nowrap py-3.5 pl-4 pr-3 text-sm font-medium text-foreground sm:pl-6">
@@ -133,13 +133,12 @@ export default async function StocksPage() {
                             )}
                           </td>
                           <td className="whitespace-nowrap px-3 py-3.5 text-xs">
-                            <span className={`inline-block px-2 py-0.5 rounded-md font-bold uppercase text-[10px] ${
-                              isService 
-                                ? 'bg-purple-500/10 text-purple-600' 
-                                : isMateriel 
-                                ? 'bg-cyan-500/10 text-cyan-600' 
-                                : 'bg-primary/10 text-primary'
-                            }`}>
+                            <span className={`inline-block px-2 py-0.5 rounded-md font-bold uppercase text-[10px] ${isService
+                                ? 'bg-purple-500/10 text-purple-600'
+                                : isMateriel
+                                  ? 'bg-cyan-500/10 text-cyan-600'
+                                  : 'bg-primary/10 text-primary'
+                              }`}>
                               {isService ? (t.service || 'Service') : isMateriel ? (t.materiel || 'Matériel') : (t.medicament || 'Médicament')}
                             </span>
                           </td>

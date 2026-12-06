@@ -369,11 +369,10 @@ export default function CreateStockButton() {
                             key={f}
                             type="button"
                             onClick={() => setForme(f)}
-                            className={`text-[10px] px-2 py-0.5 rounded-md border transition-all ${
-                              forme?.toLowerCase() === f.toLowerCase()
+                            className={`text-[10px] px-2 py-0.5 rounded-md border transition-all ${forme?.toLowerCase() === f.toLowerCase()
                                 ? 'bg-primary text-white border-primary font-bold shadow-xs'
                                 : 'bg-surface border-surface-border text-foreground-muted hover:border-primary/50 hover:text-foreground'
-                            }`}
+                              }`}
                           >
                             {f}
                           </button>
@@ -403,11 +402,10 @@ export default function CreateStockButton() {
                             key={d}
                             type="button"
                             onClick={() => setDosage(d)}
-                            className={`text-[10px] px-2 py-0.5 rounded-md border transition-all ${
-                              dosage?.toLowerCase() === d.toLowerCase()
+                            className={`text-[10px] px-2 py-0.5 rounded-md border transition-all ${dosage?.toLowerCase() === d.toLowerCase()
                                 ? 'bg-primary text-white border-primary font-bold shadow-xs'
                                 : 'bg-surface border-surface-border text-foreground-muted hover:border-primary/50 hover:text-foreground'
-                            }`}
+                              }`}
                           >
                             {d}
                           </button>
