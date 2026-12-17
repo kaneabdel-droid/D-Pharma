@@ -77,7 +77,7 @@ export function ModalEncaissementDirect({
 
     // Générer QR code Wave dynamique avec le montant
     const compteWave = loadedComptes.find((c) => c.type === "wave" && c.actif);
-    const waveNum = compteWave?.numeroOuCode || "+221776500000";
+    const waveNum = compteWave?.numeroOuCode || "Non configuré (à renseigner)";
     const wavePayload = `https://pay.wave.com/m/${encodeURIComponent(
       waveNum.replace(/\s+/g, "")
     )}?amount=${montant}`;
@@ -88,7 +88,7 @@ export function ModalEncaissementDirect({
 
     // Générer QR code Orange Money
     const compteOm = loadedComptes.find((c) => c.type === "orange_money" && c.actif);
-    const omCode = compteOm?.numeroOuCode || "892140";
+    const omCode = compteOm?.numeroOuCode || "CODE_MARCHAND";
     const omPayload = `OMPAY:${omCode}:${montant}`;
 
     QRCode.toDataURL(omPayload, { width: 220, margin: 1 })
@@ -139,7 +139,7 @@ export function ModalEncaissementDirect({
         return;
       }
       referenceExterne = omRefTransaction.trim();
-      methodeLibelle = `Orange Money Direct (#144# - Code: ${compteOm?.numeroOuCode || "892140"})`;
+      methodeLibelle = `Orange Money Direct (#144# - Code: ${compteOm?.numeroOuCode || "CODE_MARCHAND"})`;
       terminalNom = compteOm?.nom || "Compte Marchand OM";
     } else if (methodeActive === "tpe_carte") {
       if (!tpeStanAutorisation.trim()) {
@@ -387,12 +387,12 @@ export function ModalEncaissementDirect({
                         <span className="text-[11px] text-foreground-muted block">Numéro Marchand Direct Wave :</span>
                         <div className="flex items-center justify-between mt-0.5">
                           <span className="font-mono font-bold text-sm text-sky-600 dark:text-sky-400">
-                            {compteWave?.numeroOuCode || "+221 77 650 00 00"}
+                            {compteWave?.numeroOuCode || "Non configuré (à renseigner)"}
                           </span>
                           <button
                             type="button"
                             onClick={() =>
-                              handleCopier(compteWave?.numeroOuCode || "+221776500000", "Numéro Wave")
+                              handleCopier(compteWave?.numeroOuCode || "Non configuré (à renseigner)", "Numéro Wave")
                             }
                             className="text-foreground-muted hover:text-foreground p-1"
                             title="Copier le numéro"
@@ -455,11 +455,11 @@ export function ModalEncaissementDirect({
                         <span className="text-[11px] text-foreground-muted block">Code Marchand Orange Money Direct :</span>
                         <div className="flex items-center justify-between mt-0.5">
                           <span className="font-mono font-bold text-sm text-orange-600 dark:text-orange-400">
-                            {compteOm?.numeroOuCode || "892140"}
+                            {compteOm?.numeroOuCode || "CODE_MARCHAND"}
                           </span>
                           <button
                             type="button"
-                            onClick={() => handleCopier(compteOm?.numeroOuCode || "892140", "Code OM")}
+                            onClick={() => handleCopier(compteOm?.numeroOuCode || "CODE_MARCHAND", "Code OM")}
                             className="text-foreground-muted hover:text-foreground p-1"
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -468,7 +468,7 @@ export function ModalEncaissementDirect({
                       </div>
 
                       <div className="p-2 rounded-lg bg-orange-500/10 text-orange-700 dark:text-orange-300 text-[11px] font-mono">
-                        #144#391*{compteOm?.numeroOuCode || "892140"}*{montant}#
+                        #144#391*{compteOm?.numeroOuCode || "CODE_MARCHAND"}*{montant}#
                       </div>
 
                       <p className="text-foreground-muted leading-relaxed">

@@ -235,21 +235,19 @@ export default function EncaissementsDirectsPage() {
         <div className="flex gap-2">
           <button
             onClick={() => setOngletActif("transactions")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-              ongletActif === "transactions"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${ongletActif === "transactions"
                 ? "bg-foreground text-background shadow-xs"
                 : "text-foreground-muted hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5"
-            }`}
+              }`}
           >
             Historique des Encaissements Directs ({transactions.length})
           </button>
           <button
             onClick={() => setOngletActif("comptes")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-              ongletActif === "comptes"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition ${ongletActif === "comptes"
                 ? "bg-foreground text-background shadow-xs"
                 : "text-foreground-muted hover:text-foreground hover:bg-black/5 dark:hover:bg-white/5"
-            }`}
+              }`}
           >
             Terminaux & Comptes Marchands de la Pharmacie ({comptes.length})
           </button>
@@ -315,11 +313,28 @@ export default function EncaissementsDirectsPage() {
                 </thead>
                 <tbody className="divide-y divide-surface-border text-foreground">
                   {transactionsFiltrees.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-foreground-muted">
-                        Aucun encaissement direct trouvé pour ces critères.
-                      </td>
-                    </tr>
+                    <>
+                      <tr className="opacity-50 italic bg-surface-raised/40 select-none pointer-events-none">
+                        <td className="p-3">
+                          <span className="inline-block text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 mb-0.5">
+                            Exemple filigrane
+                          </span>
+                          <span className="font-mono text-foreground-muted block">EX-2026-001</span>
+                        </td>
+                        <td className="p-3 text-foreground-muted">Ex : Client comptoir</td>
+                        <td className="p-3 text-foreground-muted">Ex : Wave Direct (0 %)</td>
+                        <td className="p-3 font-mono text-foreground-muted">W-XXXXXXXXXX</td>
+                        <td className="p-3 text-right font-mono text-foreground-muted">25 000 FCFA</td>
+                        <td className="p-3 text-right font-mono text-emerald-600/70">+625 FCFA</td>
+                        
+                        <td className="p-3 text-center text-[10px] text-foreground-muted">Aperçu</td>
+                      </tr>
+                      <tr>
+                        <td colSpan={7} className="p-4 text-center text-xs text-foreground-muted">
+                          Aucune transaction réelle enregistrée pour le moment — l&apos;exemple en filigrane ci-dessus n&apos;est pas comptabilisé dans vos totaux.
+                        </td>
+                      </tr>
+                    </>
                   ) : (
                     transactionsFiltrees.map((t) => (
                       <tr key={t.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition">

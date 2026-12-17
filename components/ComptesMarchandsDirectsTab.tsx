@@ -11,6 +11,7 @@ import {
   Upload,
   QrCode,
   X,
+  PlusCircle,
 } from "lucide-react";
 import {
   CompteMarchandDirect,
@@ -102,6 +103,92 @@ export function ComptesMarchandsDirectsTab({
 
   return (
     <>
+      {comptes.length === 0 ? (
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 rounded-2xl border border-dashed border-emerald-500/40 bg-emerald-500/5">
+            <div>
+              <p className="text-sm font-bold text-foreground">
+                Aucun compte électronique configuré pour cette base client
+              </p>
+              <p className="text-xs text-foreground-muted mt-0.5">
+                Les cartes ci-dessous sont des exemples en filigrane (non enregistrés). Cliquez pour renseigner vos vrais numéros, RIB et QR Codes.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditError(null);
+                setEditing({
+                  id: `cpt-${Date.now()}`,
+                  type: "wave",
+                  nom: "",
+                  numeroOuCode: "",
+                  banqueOuOperateur: "",
+                  pointDeVente: "Caisse Principale",
+                  actif: true,
+                  ribOuIban: "",
+                  instructions: "",
+                });
+              }}
+              className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
+            >
+              <PlusCircle className="w-4 h-4" /> Configurer mon premier compte
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 opacity-55 select-none pointer-events-none">
+            <div className="relative p-5 rounded-2xl bg-surface border border-dashed border-surface-border space-y-3">
+              <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                Exemple filigrane
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-600">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-foreground italic">Ex : Wave Business Caisse</h3>
+                  <p className="text-xs text-foreground-muted italic">Wave Business Sénégal</p>
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-surface-raised border border-dashed border-surface-border text-xs space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-foreground-muted">Numéro marchand :</span>
+                  <span className="font-mono italic text-foreground-muted">+221 77 XXX XX XX</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground-muted">QR Code officiel :</span>
+                  <span className="italic text-foreground-muted">Image importée ou générée</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative p-5 rounded-2xl bg-surface border border-dashed border-surface-border space-y-3">
+              <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                Exemple filigrane
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-foreground italic">Ex : TPE Bancaire Comptoir</h3>
+                  <p className="text-xs text-foreground-muted italic">Banque partenaire (Visa / GIM)</p>
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-surface-raised border border-dashed border-surface-border text-xs space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-foreground-muted">Identifiant TPE :</span>
+                  <span className="font-mono italic text-foreground-muted">TPE-BANQUE-01</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-foreground-muted">RIB / IBAN :</span>
+                  <span className="font-mono italic text-foreground-muted">SN08 SN012 01201 ...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {comptes.map((c) => (
           <div
@@ -124,11 +211,10 @@ export function ComptesMarchandsDirectsTab({
               </div>
 
               <span
-                className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                  c.actif
+                className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full font-bold ${c.actif
                     ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
                     : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                }`}
+                  }`}
               >
                 {c.actif ? "Actif" : "Inactif"}
               </span>
@@ -222,6 +308,7 @@ export function ComptesMarchandsDirectsTab({
           </div>
         ))}
       </div>
+      )}
 
       {editing && (
         <div
@@ -233,7 +320,9 @@ export function ComptesMarchandsDirectsTab({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-surface-border">
-              <h3 className="text-base font-bold text-foreground">Configurer « {editing.nom} »</h3>
+              <h3 className="text-base font-bold text-foreground">
+                {editing.nom ? `Configurer « ${editing.nom} »` : "Configurer un compte marchand"}
+              </h3>
               <button type="button" onClick={() => setEditing(null)}>
                 <X className="w-5 h-5 text-foreground-muted" />
               </button>
@@ -279,6 +368,7 @@ export function ComptesMarchandsDirectsTab({
                   value={editing.nom}
                   onChange={(e) => setEditing({ ...editing, nom: e.target.value })}
                   required
+                  placeholder="Ex: Wave Caisse 1 ou TPE CBAO"
                   className="w-full px-3 py-2 rounded-xl bg-surface border border-surface-border text-foreground"
                 />
               </div>
@@ -291,6 +381,7 @@ export function ComptesMarchandsDirectsTab({
                   value={editing.numeroOuCode}
                   onChange={(e) => setEditing({ ...editing, numeroOuCode: e.target.value })}
                   required
+                  placeholder="Ex: +221 77 XXX XX XX, 672910 ou TPE-01"
                   className="w-full px-3 py-2 rounded-xl bg-surface border border-surface-border text-foreground font-mono"
                 />
               </div>
@@ -302,6 +393,7 @@ export function ComptesMarchandsDirectsTab({
                     value={editing.banqueOuOperateur}
                     onChange={(e) => setEditing({ ...editing, banqueOuOperateur: e.target.value })}
                     required
+                    placeholder="Ex: Wave, Orange Money, CBAO..."
                     className="w-full px-3 py-2 rounded-xl bg-surface border border-surface-border text-foreground"
                   />
                 </div>
@@ -409,3 +501,4 @@ export function ComptesMarchandsDirectsTab({
     </>
   );
 }
+
