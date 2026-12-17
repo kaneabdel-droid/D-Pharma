@@ -366,15 +366,15 @@ export function ModalEncaissementDirect({
               {methodeActive === "wave" && (
                 <div className="p-4 rounded-2xl bg-sky-50/50 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-800 space-y-4">
                   <div className="flex flex-col sm:flex-row items-center gap-4">
-                    {waveQrUrl ? (
+                    {(compteWave?.qrCodeImage || waveQrUrl) ? (
                       <div className="p-2 bg-white rounded-2xl shadow-md border border-slate-200 shrink-0 text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={waveQrUrl}
+                          src={compteWave?.qrCodeImage || waveQrUrl}
                           alt="QR Code Wave Pharmacie"
                           className="w-36 h-36 mx-auto rounded-lg"
                         />
-                        <p className="text-[10px] font-bold text-slate-700 mt-1">Scanner avec Wave</p>
+                        <p className="text-[10px] font-bold text-slate-700 mt-1">{compteWave?.qrCodeImage ? "QR Marchand officiel" : "Scanner avec Wave"}</p>
                       </div>
                     ) : (
                       <div className="w-36 h-36 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 text-xs shrink-0">
@@ -434,15 +434,15 @@ export function ModalEncaissementDirect({
               {methodeActive === "orange_money" && (
                 <div className="p-4 rounded-2xl bg-orange-50/50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-800 space-y-4">
                   <div className="flex flex-col sm:flex-row items-center gap-4">
-                    {omQrUrl ? (
+                    {(compteOm?.qrCodeImage || omQrUrl) ? (
                       <div className="p-2 bg-white rounded-2xl shadow-md border border-slate-200 shrink-0 text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={omQrUrl}
+                          src={compteOm?.qrCodeImage || omQrUrl}
                           alt="QR Code Orange Money"
                           className="w-36 h-36 mx-auto rounded-lg"
                         />
-                        <p className="text-[10px] font-bold text-orange-600 mt-1">Scanner Orange Money</p>
+                        <p className="text-[10px] font-bold text-orange-600 mt-1">{compteOm?.qrCodeImage ? "QR Marchand officiel" : "Scanner Orange Money"}</p>
                       </div>
                     ) : (
                       <div className="w-36 h-36 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-400 text-xs shrink-0">
@@ -509,6 +509,41 @@ export function ModalEncaissementDirect({
                       </p>
                     </div>
                   </div>
+
+                  {(compteTpeActuel?.numeroOuCode || compteTpeActuel?.ribOuIban) && (
+                    <div className="p-2.5 rounded-xl bg-surface border border-surface-border space-y-1 text-xs">
+                      {compteTpeActuel?.numeroOuCode && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-foreground-muted">N° TPE / Compte :</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono font-bold text-foreground">{compteTpeActuel.numeroOuCode}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopier(compteTpeActuel.numeroOuCode, "N° TPE / Compte")}
+                              className="text-foreground-muted hover:text-foreground p-0.5"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                      {compteTpeActuel?.ribOuIban && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-foreground-muted">RIB / IBAN :</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono font-semibold text-foreground">{compteTpeActuel.ribOuIban}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleCopier(compteTpeActuel.ribOuIban || "", "RIB / IBAN")}
+                              className="text-foreground-muted hover:text-foreground p-0.5"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>

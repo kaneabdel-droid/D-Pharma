@@ -34,6 +34,7 @@ import {
   saveCompteMarchandDirect,
 } from "@/lib/paiement-direct-storage";
 import { ModalEncaissementDirect } from "@/components/ModalEncaissementDirect";
+import { ComptesMarchandsDirectsTab } from "@/components/ComptesMarchandsDirectsTab";
 import { formatMontant } from "@/lib/currency";
 
 export default function EncaissementsDirectsPage() {
@@ -370,57 +371,10 @@ export default function EncaissementsDirectsPage() {
 
       {/* ── ONGLET 2 : CONFIGURATION DES COMPTES MARCHANDS ── */}
       {ongletActif === "comptes" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {comptes.map((c) => (
-            <div
-              key={c.id}
-              className="p-5 rounded-2xl bg-surface border border-surface-border flex flex-col justify-between space-y-4"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                    {c.type === "wave" || c.type === "orange_money" ? (
-                      <Smartphone className="w-5 h-5" />
-                    ) : (
-                      <CreditCard className="w-5 h-5" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">{c.nom}</h3>
-                    <p className="text-xs text-foreground-muted">{c.banqueOuOperateur}</p>
-                  </div>
-                </div>
-
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                    c.actif
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                      : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                  }`}
-                >
-                  {c.actif ? "Actif au comptoir" : "Inactif"}
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-surface-raised border border-surface-border space-y-1 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-foreground-muted">Identifiant / Code Marchand :</span>
-                  <span className="font-mono font-bold text-foreground">{c.numeroOuCode}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-foreground-muted">Poste / Emplacement :</span>
-                  <span className="text-foreground">{c.pointDeVente}</span>
-                </div>
-              </div>
-
-              {c.instructions && (
-                <p className="text-[11px] text-foreground-muted italic leading-relaxed">
-                  « {c.instructions} »
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
+        <ComptesMarchandsDirectsTab
+          comptes={comptes}
+          onRefresh={() => setComptes(getComptesMarchandsDirects())}
+        />
       )}
 
       {/* ── MODALE D'ENCAISSEMENT DIRECT RAPIDE ── */}

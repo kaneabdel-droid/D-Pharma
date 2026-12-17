@@ -12,6 +12,8 @@ export interface CompteMarchandDirect {
   pointDeVente: string;
   actif: boolean;
   qrCodeData?: string;
+  qrCodeImage?: string;
+  ribOuIban?: string;
   instructions?: string;
 }
 
